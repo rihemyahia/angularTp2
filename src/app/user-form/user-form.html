@@ -1,0 +1,90 @@
+<!-- user-form.component.html -->
+<div class="form-container">
+  <h2>Formulaire utilisateur</h2>
+
+  <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
+
+    <!-- Champ NOM -->
+    <div class="form-group">
+      <label>Nom : <span class="required">*</span></label>
+      <input formControlName="nom" class="form-control"
+             [class.is-invalid]="nom?.invalid && nom?.touched">
+      <div class="error-messages" *ngIf="nom?.invalid && nom?.touched">
+        <small *ngIf="nom?.errors?.['required']">⚠️ Nom requis</small>
+        <small *ngIf="nom?.errors?.['minlength']">⚠️ Minimum 2 caractères</small>
+      </div>
+    </div>
+
+    <!-- Champ PRENOM -->
+    <div class="form-group">
+      <label>Prénom : <span class="required">*</span></label>
+      <input formControlName="prenom" class="form-control"
+             [class.is-invalid]="prenom?.invalid && prenom?.touched">
+      <div class="error-messages" *ngIf="prenom?.invalid && prenom?.touched">
+        <small *ngIf="prenom?.errors?.['required']">⚠️ Prénom requis</small>
+        <small *ngIf="prenom?.errors?.['minlength']">⚠️ Minimum 2 caractères</small>
+      </div>
+    </div>
+
+    <!-- Champ EMAIL -->
+    <div class="form-group">
+      <label>Email : <span class="required">*</span></label>
+      <input type="email" formControlName="email" class="form-control"
+             [class.is-invalid]="email?.invalid && email?.touched">
+      <div class="error-messages" *ngIf="email?.invalid && email?.touched">
+        <small *ngIf="email?.errors?.['required']">⚠️ Email requis</small>
+        <small *ngIf="email?.errors?.['email']">⚠️ Email invalide</small>
+      </div>
+    </div>
+
+    <!-- Champ AGE -->
+    <div class="form-group">
+      <label>Âge : <span class="required">*</span> (18-100 ans)</label>
+      <input type="number" formControlName="age" class="form-control"
+             [class.is-invalid]="age?.invalid && age?.touched">
+      <div class="error-messages" *ngIf="age?.invalid && age?.touched">
+        <small *ngIf="age?.errors?.['required']">⚠️ Âge requis</small>
+        <small *ngIf="age?.errors?.['min']">⚠️ Âge minimum 18 ans</small>
+        <small *ngIf="age?.errors?.['max']">⚠️ Âge maximum 100 ans</small>
+      </div>
+    </div>
+
+    <!-- Champ VILLE -->
+    <div class="form-group">
+      <label>Ville : <span class="required">*</span></label>
+      <input formControlName="ville" class="form-control"
+             [class.is-invalid]="ville?.invalid && ville?.touched">
+      <div class="error-messages" *ngIf="ville?.invalid && ville?.touched">
+        <small *ngIf="ville?.errors?.['required']">⚠️ Ville requise</small>
+        <small *ngIf="ville?.errors?.['minlength']">⚠️ Minimum 2 caractères</small>
+      </div>
+    </div>
+
+    <!-- Boutons -->
+    <div class="button-group">
+      <button type="submit" [disabled]="userForm.invalid" class="btn-submit">
+        Créer l'utilisateur
+      </button>
+      <button type="button" (click)="resetForm()" class="btn-reset">
+        Réinitialiser
+      </button>
+      <button type="button" (click)="markFormGroupTouched()" class="btn-mark">
+        Voir toutes les erreurs
+      </button>
+    </div>
+
+    <!-- Statut du formulaire -->
+    <div class="form-status">
+      <p [class.text-success]="userForm.valid" [class.text-danger]="userForm.invalid">
+        {{ userForm.valid ? '✅ Formulaire valide' : '❌ Formulaire invalide' }}
+      </p>
+    </div>
+
+  </form>
+
+  <!-- Aperçu JSON -->
+  <div class="form-preview">
+    <h3>Valeurs du formulaire :</h3>
+    <pre>{{ userForm.value | json }}</pre>
+  </div>
+</div>

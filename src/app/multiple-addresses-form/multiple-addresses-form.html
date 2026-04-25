@@ -1,0 +1,103 @@
+<!-- multiple-addresses-form.component.html -->
+<div class="form-container">
+  <h2>Formulaire - Liste d'adresses</h2>
+
+  <!-- Message d'erreur si aucune adresse -->
+  <div *ngIf="addresses.length === 0" class="global-error">
+    ⚠️ Vous devez ajouter au moins une adresse !
+  </div>
+
+  <form [formGroup]="addressesForm" (ngSubmit)="onSubmit()">
+
+    <!-- 4. formArrayName pour lier le FormArray -->
+    <div formArrayName="addresses">
+
+      <!-- 4. *ngFor pour afficher chaque adresse dynamiquement -->
+      <div *ngFor="let address of addresses.controls; let i = index"
+           [formGroupName]="i"
+           class="address-card">
+
+        <h3>Adresse {{ i + 1 }}</h3>
+
+        <!-- Type d'adresse -->
+        <div class="form-group">
+          <label>Type d'adresse :</label>
+          <select formControlName="type" class="form-control">
+            <option value="domicile">🏠 Domicile</option>
+            <option value="travail">💼 Travail</option>
+            <option value="autre">📍 Autre</option>
+          </select>
+        </div>
+
+        <!-- Rue -->
+        <div class="form-group">
+          <label>Rue : <span class="required">*</span></label>
+          <input type="text" formControlName="rue"
+                 class="form-control"
+                 placeholder="10 rue de Paris"
+                 [class.is-invalid]="address.get('rue')?.invalid && address.get('rue')?.touched">
+          <div class="error-messages" *ngIf="address.get('rue')?.invalid && address.get('rue')?.touched">
+            <small *ngIf="address.get('rue')?.errors?.['required']">⚠️ Rue requise</small>
+            <small *ngIf="address.get('rue')?.errors?.['minlength']">⚠️ Minimum 5 caractères</small>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <!-- Code Postal -->
+          <div class="form-group">
+            <label>Code Postal : <span class="required">*</span></label>
+            <input type="text" formControlName="codePostal"
+                   class="form-control"
+                   placeholder="75001"
+                   [class.is-invalid]="address.get('codePostal')?.invalid && address.get('codePostal')?.touched">
+            <div class="error-messages" *ngIf="address.get('codePostal')?.invalid && address.get('codePostal')?.touched">
+              <small *ngIf="address.get('codePostal')?.errors?.['required']">⚠️ Code postal requis</small>
+              <small *ngIf="address.get('codePostal')?.errors?.['pattern']">⚠️ 5 chiffres requis</small>
+            </div>
+          </div>
+
+          <!-- Ville -->
+          <div class="form-group">
+            <label>Ville : <span class="required">*</span></label>
+            <input type="text" formControlName="ville"
+                   class="form-control"
+                   placeholder="Paris"
+                   [class.is-invalid]="address.get('ville')?.invalid && address.get('ville')?.touched">
+            <div class="error-messages" *ngIf="address.get('ville')?.invalid && address.get('ville')?.touched">
+              <small *ngIf="address.get('ville')?.errors?.['required']">⚠️ Ville requise</small>
+              <small *ngIf="address.get('ville')?.errors?.['minlength']">⚠️ Minimum 2 caractères</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bouton Supprimer -->
+        <button type="button" class="btn-remove" (click)="removeAddress(i)">
+          🗑️ Supprimer cette adresse
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Bouton Ajouter une adresse -->
+    <button type="button" class="btn-add" (click)="addAddress()">
+      + Ajouter une adresse
+    </button>
+
+    <!-- Bouton Submit -->
+    <button type="submit" class="btn-submit" [disabled]="!isFormValid()">
+      Enregistrer les adresses
+    </button>
+
+    <!-- Indicateur -->
+    <div class="address-count">
+      <p>📌 Nombre d'adresses : {{ addresses.length }}</p>
+    </div>
+
+  </form>
+
+  <!-- Aperçu JSON -->
+  <div class="form-preview">
+    <h3>Valeurs du formulaire :</h3>
+    <pre>{{ addressesForm.value | json }}</pre>
+  </div>
+</div>

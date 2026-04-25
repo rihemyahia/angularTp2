@@ -1,0 +1,151 @@
+<div class="form-container">
+  <h2>Formulaire de contact complet</h2>
+
+  <form [formGroup]="contactForm" (ngSubmit)="onSubmit()">
+
+    <!-- Champ NOM -->
+    <div class="form-group">
+      <label for="nom">Nom : <span class="required">*</span></label>
+      <input type="text" id="nom" formControlName="nom" placeholder="Dupont"
+             class="form-control" [class.is-invalid]="nom?.invalid && nom?.touched">
+      <div class="error-messages" *ngIf="nom?.invalid && nom?.touched">
+        <small *ngIf="nom?.errors?.['required']">⚠️ Le nom est requis</small>
+        <small *ngIf="nom?.errors?.['minlength']">
+          ⚠️ Minimum 2 caractères
+        </small>
+      </div>
+    </div>
+
+    <!-- Champ PRENOM -->
+    <div class="form-group">
+      <label for="prenom">Prénom : <span class="required">*</span></label>
+      <input type="text" id="prenom" formControlName="prenom" placeholder="Jean"
+             class="form-control" [class.is-invalid]="prenom?.invalid && prenom?.touched">
+      <div class="error-messages" *ngIf="prenom?.invalid && prenom?.touched">
+        <small *ngIf="prenom?.errors?.['required']">⚠️ Le prénom est requis</small>
+        <small *ngIf="prenom?.errors?.['minlength']">
+          ⚠️ Minimum 2 caractères
+        </small>
+      </div>
+    </div>
+
+    <!-- Champ EMAIL avec validation asynchrone -->
+    <div class="form-group">
+      <label for="email">Email : <span class="required">*</span></label>
+
+      <!-- Indicateur de chargement -->
+      <div *ngIf="email?.pending" class="loading-indicator">
+        <span class="spinner"></span> Vérification de l'email...
+      </div>
+
+      <input type="email" id="email" formControlName="email"
+             placeholder="jean.dupont@email.com" class="form-control"
+             [class.is-invalid]="email?.invalid && email?.touched && !email?.pending"
+             [class.is-valid]="email?.valid && email?.touched && !email?.pending">
+
+      <!-- Erreurs synchrones -->
+      <div class="error-messages" *ngIf="email?.invalid && email?.touched && !email?.pending">
+        <small *ngIf="email?.errors?.['required']">⚠️ L'email est requis</small>
+        <small *ngIf="email?.errors?.['email']">
+          ⚠️ Format d'email invalide
+        </small>
+      </div>
+
+      <!-- Erreur asynchrone -->
+      <div class="error-messages" *ngIf="email?.errors?.['emailExists'] && email?.touched && !email?.pending">
+        <small class="async-error">
+          ⚠️ {{ email?.errors?.['emailExists']?.message }}
+        </small>
+      </div>
+
+      <!-- Message de succès -->
+      <div class="success-message" *ngIf="email?.valid && email?.touched && !email?.pending">
+        <small class="text-success">✅ Email valide et disponible</small>
+      </div>
+    </div>
+
+    <!-- Champ TELEPHONE -->
+    <div class="form-group">
+      <label for="telephone">Téléphone : <span class="optional">(optionnel)</span></label>
+      <input type="tel" id="telephone" formControlName="telephone"
+             placeholder="0612345678" class="form-control"
+             [class.is-invalid]="telephone?.invalid && telephone?.touched">
+      <div class="error-messages" *ngIf="telephone?.invalid && telephone?.touched">
+        <small *ngIf="telephone?.errors?.['pattern']">
+          ⚠️ Format invalide. Utilisez 8 chiffres
+        </small>
+      </div>
+    </div>
+
+    <!-- Champ PASSWORD -->
+    <div class="form-group">
+      <label for="password">Mot de passe : <span class="required">*</span></label>
+      <input type="password" id="password" formControlName="password"
+             placeholder="Mot de passe" class="form-control"
+             [class.is-invalid]="password?.invalid && password?.touched">
+      <div class="error-messages" *ngIf="password?.errors?.['passwordStrength'] && password?.touched">
+        <small *ngIf="password?.errors?.['passwordStrength']['minLength']">⚠️ Minimum 8 caractères</small>
+        <small *ngIf="password?.errors?.['passwordStrength']['uppercase']">⚠️ Au moins une majuscule</small>
+        <small *ngIf="password?.errors?.['passwordStrength']['lowercase']">⚠️ Au moins une minuscule</small>
+        <small *ngIf="password?.errors?.['passwordStrength']['digit']">⚠️ Au moins un chiffre</small>
+        <small *ngIf="password?.errors?.['passwordStrength']['specialChar']">⚠️ Au moins un caractère spécial</small>
+      </div>
+    </div>
+
+    <!-- Champ CONFIRMATION -->
+    <div class="form-group">
+      <label for="confirmPassword">Confirmer : <span class="required">*</span></label>
+      <input type="password" id="confirmPassword" formControlName="confirmPassword"
+             placeholder="Confirmer" class="form-control"
+             [class.is-invalid]="confirmPassword?.invalid && confirmPassword?.touched">
+      <div class="error-messages" *ngIf="contactForm.hasError('mismatch') && confirmPassword?.touched">
+        <small>⚠️ Les mots de passe ne correspondent pas</small>
+      </div>
+    </div>
+
+    <!-- Champ MESSAGE -->
+    <div class="form-group">
+      <label for="message">Message : <span class="required">*</span></label>
+      <textarea id="message" formControlName="message" placeholder="Votre message..."
+                rows="5" class="form-control"
+                [class.is-invalid]="message?.invalid && message?.touched"></textarea>
+      <div class="error-messages" *ngIf="message?.invalid && message?.touched">
+        <small *ngIf="message?.errors?.['required']">⚠️ Le message est requis</small>
+        <small *ngIf="message?.errors?.['minlength']">
+          ⚠️ Minimum 10 caractères (actuel: {{ message?.errors?.['minlength']?.actualLength }}/10)
+        </small>
+      </div>
+    </div>
+
+    <!-- Boutons -->
+    <div class="button-group">
+      <button type="submit" [disabled]="contactForm.invalid || email?.pending" class="submit-btn">
+        <span *ngIf="email?.pending" class="btn-spinner"></span>
+        {{ email?.pending ? 'Vérification...' : 'Envoyer' }}
+      </button>
+
+      <button type="button" (click)="resetForm()" class="reset-btn">
+        Réinitialiser
+      </button>
+    </div>
+
+    <!-- Statut du formulaire -->
+    <div class="validation-status" *ngIf="contactForm.touched">
+      <p [class.text-success]="contactForm.valid" [class.text-danger]="contactForm.invalid">
+        <span *ngIf="email?.pending" class="status-pending">
+          🔄 Validation en cours...
+        </span>
+        <span *ngIf="!email?.pending">
+          {{ contactForm.valid ? '✅ Formulaire valide' : '❌ Formulaire invalide' }}
+        </span>
+      </p>
+    </div>
+
+  </form>
+
+  <!-- Aperçu JSON -->
+  <div class="form-preview" *ngIf="contactForm.touched">
+    <h3>Valeur du formulaire :</h3>
+    <pre>{{ contactForm.value | json }}</pre>
+  </div>
+</div>

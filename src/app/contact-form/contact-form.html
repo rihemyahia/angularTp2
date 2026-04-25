@@ -1,0 +1,41 @@
+<div class="contact-form-container">
+  <h2>Formulaire de contact</h2>
+
+  <form [formGroup]="contactForm" (ngSubmit)="onSubmit()">
+    <div class="form-group">
+      <label for="email">Email :</label>
+      <input
+        type="email"
+        id="email"
+        formControlName="email"
+        placeholder="exemple@email.com"
+        class="form-control"
+        [class.is-invalid]="contactForm.get('email')?.invalid && contactForm.get('email')?.touched"
+      >
+
+      <!-- 2. Vérifier si un champ est invalide et a été touché -->
+      <div class="error-messages" *ngIf="contactForm.get('email')?.invalid && contactForm.get('email')?.touched">
+        <!-- 3. Afficher un message d'erreur spécifique pour chaque type d'erreur -->
+        <small *ngIf="contactForm.get('email')?.errors?.['required']">
+          ⚠️ L'email est requis
+        </small>
+        <small *ngIf="contactForm.get('email')?.errors?.['email']">
+          ⚠️ Veuillez entrer un email valide (ex: nom@domaine.com)
+        </small>
+      </div>
+    </div>
+
+    <button
+      type="submit"
+      [disabled]="contactForm.invalid"
+      class="submit-btn"
+    >
+      Envoyer
+    </button>
+  </form>
+
+  <div class="json-preview" *ngIf="contactForm.value.email">
+    <h3>Valeur du formulaire :</h3>
+    <pre>{{ contactForm.value | json }}</pre>
+  </div>
+</div>

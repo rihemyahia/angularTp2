@@ -1,0 +1,118 @@
+<div class="project-detail-container p-6">
+
+  <!-- NOTIFICATION -->
+  <div *ngIf="notificationMessage" @notificationAnimation
+       class="fixed top-5 right-5 z-50 px-6 py-3 rounded-lg shadow-lg text-white font-semibold"
+       [style.backgroundColor]="notificationType === 'success' ? '#22c55e' : '#ef4444'">
+    {{ notificationMessage }}
+  </div>
+
+  <!-- Message si projet non trouvé -->
+  <div *ngIf="!project" class="text-center py-12">
+    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+    </svg>
+    <p class="text-gray-500 mt-4">Projet non trouvé</p>
+    <a routerLink="/projects" class="text-blue-500 hover:underline mt-2 inline-block">Retour aux projets</a>
+  </div>
+
+  <!-- Contenu si projet existe -->
+  <div *ngIf="project">
+
+    <!-- EN-TÊTE -->
+    <div class="mb-6">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <h2 class="text-3xl font-bold text-gray-800 mb-2">{{ project.name }}</h2>
+          <p class="text-gray-600">{{ project.description }}</p>
+        </div>
+        <span class="px-4 py-2 rounded-full text-sm font-semibold"
+              [ngClass]="{
+                'bg-yellow-100 text-yellow-800': project.status === 'En cours',
+                'bg-green-100 text-green-800': project.status === 'Terminé',
+                'bg-gray-100 text-gray-800': project.status === 'En attente'
+              }">
+          {{ project.status }}
+        </span>
+      </div>
+
+      <!-- DATES -->
+      <div class="grid grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg">
+        <div>
+          <span class="text-sm text-gray-500">Date de création :</span>
+          <p class="font-medium">{{ project.createdAt | friendlyDate }}</p>
+        </div>
+        <div>
+          <span class="text-sm text-gray-500">Dernière modification :</span>
+          <p class="font-medium">{{ project.updatedAt | friendlyDate }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- BARRE DE PROGRESSION -->
+    <div class="mb-8">
+      <div class="flex justify-between text-sm mb-2">
+        <span class="font-medium">Progression : {{ getProgressStatus() }}</span>
+        <span class="text-gray-600">{{ getCompletedTasksCount() }}/{{ getTotalTasksCount() }} tâches</span>
+      </div>
+      <div class="w-full bg-gray-200 rounded-full h-3">
+        <div class="h-3 rounded-full transition-all duration-500"
+             [ngClass]="getProgressColor()"
+             [style.width.%]="getProgress()">
+        </div>
+      </div>
+    </div>
+
+    <!-- LISTE DES TÂCHES - Utilisation du composant TaskList -->
+    <div class="mb-8">
+      <h3 class="text-xl font-semibold mb-4">Tâches du projet</h3>
+
+      <!-- UTILISER LE COMPOSANT TASKLIST -->
+      <app-task-list
+        [tasks]="project.tasks"
+        (taskAdded)="loadProject()"
+        (taskDeleted)="loadProject()"
+        (taskStatusChanged)="loadProject()">
+      </app-task-list>
+    </div>
+
+    <!-- FORMULAIRE D'AJOUT DE TÂCHE -->
+    <div class="border-t pt-6">
+      <h4 class="text-lg font-medium mb-4">Ajouter une nouvelle tâche</h4>
+      <div class="flex gap-3 flex-wrap">
+        <input
+          type="text"
+          [(ngModel)]="newTaskTitle"
+          placeholder="Titre de la tâche"
+          class="flex-1 min-w-[200px] border rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        />
+
+        <select [(ngModel)]="newTaskPriority" class="border rounded-lg px-4 py-2">
+          <option value="Haute">Haute</option>
+          <option value="Moyenne">Moyenne</option>
+          <option value="Basse">Basse</option>
+        </select>
+
+        <select [(ngModel)]="newTaskStatus" class="border rounded-lg px-4 py-2">
+          <option value="En attente">En attente</option>
+          <option value="En cours">En cours</option>
+          <option value="Terminé">Terminé</option>
+        </select>
+
+        <button
+          (click)="addTask()"
+          class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg transition-colors">
+          Ajouter
+        </button>
+      </div>
+    </div>
+
+    <!-- Bouton retour -->
+    <div class="mt-6 text-center">
+      <a routerLink="/projects" class="text-gray-500 hover:text-gray-700">
+        ← Retour aux projets
+      </a>
+    </div>
+
+  </div>
+</div>

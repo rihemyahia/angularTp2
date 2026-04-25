@@ -1,0 +1,18 @@
+<div class="min-h-screen transition-colors duration-300 bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
+
+  <nav class="p-4 flex justify-between items-center border-b dark:border-slate-700">
+    <h1 class="text-xl font-bold">{{ title }}</h1>
+
+    <button
+      (click)="toggleDarkMode()"
+      class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+      {{ isDarkMode ? '☀️ Mode Clair' : '🌙 Mode Sombre' }}
+    </button>
+  </nav>
+
+  <main class="p-6">
+    <router-outlet></router-outlet>
+    <app-project-list></app-project-list>
+  </main>
+
+</div>

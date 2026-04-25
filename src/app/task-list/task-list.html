@@ -1,0 +1,132 @@
+<div class="task-list-container">
+
+  <!-- NOTIFICATION -->
+  <div *ngIf="notificationMessage" @toastAnimation
+       class="fixed top-5 right-5 z-50 px-6 py-3 rounded-lg shadow-lg text-white font-semibold"
+       [style.backgroundColor]="notificationType === 'success' ? '#22c55e' : '#ef4444'">
+    {{ notificationMessage }}
+  </div>
+
+  <!-- FILTRE PAR PRIORITÉ -->
+  <div class="mb-4 flex items-center gap-3 bg-gray-50 p-3 rounded-lg">
+    <label class="text-sm font-medium text-gray-700">Filtrer par priorité :</label>
+    <select
+      [(ngModel)]="selectedPriority"
+      (change)="applyFilter()"
+      class="border rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-500">
+      <option *ngFor="let p of priorityOptions" [value]="p">{{ p }}</option>
+    </select>
+    <span class="text-xs text-gray-500 ml-auto">
+      {{ filteredTasks.length }} tâche(s) affichée(s)
+    </span>
+  </div>
+
+  <!-- LISTE DES TÂCHES -->
+  <div @staggerTasks class="space-y-3">
+    <div *ngFor="let task of filteredTasks; trackBy: trackByTask"
+         @taskAnimation
+         [ngClass]="getTaskClasses(task.status)"
+         class="bg-white rounded-lg p-4 hover:shadow-md transition-shadow border border-gray-200">
+
+      <div class="flex items-start justify-between">
+        <div class="flex-1">
+          <div class="flex items-center gap-3 mb-2">
+            <h4 class="font-medium text-gray-800">{{ task.title }}</h4>
+
+            <!-- Badge de priorité avec pipe priorityColor -->
+            <span class="px-2 py-1 rounded-full text-xs font-medium text-white"
+                  [style.backgroundColor]="task.priority | priorityColor">
+              {{ task.priority }}
+            </span>
+          </div>
+
+          <div class="flex items-center gap-4 text-sm text-gray-500">
+            <span>Créée le {{ task.createdAt | date:'dd/MM/yyyy' }}</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <!-- Statut -->
+          <app-status-badge [status]="task.status"></app-status-badge>
+
+          <!-- Boutons d'action -->
+          <div class="flex gap-1">
+            <button *ngIf="task.status !== 'En cours'"
+                    (click)="changeTaskStatus(task, 'En cours')"
+                    class="p-1 text-blue-500 hover:bg-blue-50 rounded" title="En cours">
+              ▶
+            </button>
+            <button *ngIf="task.status !== 'Terminé'"
+                    (click)="changeTaskStatus(task, 'Terminé')"
+                    class="p-1 text-green-500 hover:bg-green-50 rounded" title="Terminé">
+              ✓
+            </button>
+            <button (click)="deleteTask(task.id, task.title)"
+                    class="p-1 text-red-500 hover:bg-red-50 rounded" title="Supprimer">
+              🗑️
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barre de progression -->
+  <!-- Barre de progression - VERSION CORRIGÉE -->
+<div class="mt-3" *ngIf="task.progress !== undefined && task.progress !== null">
+  <div class="flex items-center gap-2">
+    <input type="range"
+           [value]="task.progress"
+           (input)="updateProgress(task, $any($event.target).value)"
+           min="0" max="100" step="10"
+           class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" />
+    <span class="text-xs text-gray-500 w-10">{{ task.progress }}%</span>
+  </div>
+</div>
+    </div>
+  </div>
+
+  <!-- Message si aucune tâche -->
+  <div *ngIf="filteredTasks.length === 0" class="text-center py-8 bg-gray-50 rounded-lg">
+    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+    </svg>
+    <p class="mt-2 text-gray-500">
+      {{ tasks.length === 0 ? 'Aucune tâche pour le moment' : 'Aucune tâche ne correspond au filtre' }}
+    </p>
+  </div>
+
+  <!-- FORMULAIRE D'AJOUT RAPIDE -->
+  <div class="mt-6 pt-4 border-t">
+    <button *ngIf="!showAddForm"
+            (click)="showAddForm = true"
+            class="text-blue-500 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
+      <span class="text-lg">+</span> Ajouter une tâche
+    </button>
+
+    <div *ngIf="showAddForm" class="space-y-3">
+      <input type="text"
+             [(ngModel)]="newTaskTitle"
+             placeholder="Titre de la tâche"
+             class="w-full border rounded-lg px-3 py-2 text-sm" />
+
+      <div class="flex gap-2">
+        <select [(ngModel)]="newTaskPriority" class="border rounded-lg px-3 py-2 text-sm flex-1">
+          <option *ngFor="let p of priorities" [value]="p">{{ p }}</option>
+        </select>
+        <select [(ngModel)]="newTaskStatus" class="border rounded-lg px-3 py-2 text-sm flex-1">
+          <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
+        </select>
+      </div>
+
+      <div class="flex gap-2">
+        <button (click)="addTask()"
+                class="bg-blue-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-600 flex-1">
+          Ajouter
+        </button>
+        <button (click)="resetForm()"
+                class="bg-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm hover:bg-gray-400">
+          Annuler
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

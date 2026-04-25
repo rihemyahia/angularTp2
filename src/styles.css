@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+@variant dark (&:where(.dark, .dark *));
+
+/* TEST DE DÉBUG : Si tu vois une bordure rouge sur TOUTE la page,
+   alors Tailwind détecte bien la classe .dark */

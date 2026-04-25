@@ -1,0 +1,79 @@
+<!-- validation-demo.component.html -->
+<div class="form-container">
+  <h2>Formulaire avec service de validation</h2>
+
+  <form [formGroup]="contactForm" (ngSubmit)="onSubmit()">
+
+    <!-- Champ NOM -->
+    <div class="form-group">
+      <label>Nom :</label>
+      <input type="text" formControlName="nom" class="form-control"
+             [class.is-invalid]="nom?.invalid && nom?.touched">
+
+      <!-- 4. Utilisation du service dans le template -->
+      <div class="error-messages" *ngIf="nom?.invalid && nom?.touched">
+        <small>{{ validationService.getErrorMessage(nom) }}</small>
+      </div>
+    </div>
+
+    <!-- Champ EMAIL avec validation asynchrone -->
+    <div class="form-group">
+      <label>Email :</label>
+      <div *ngIf="email?.pending" class="loading-indicator">Vérification...</div>
+      <input type="email" formControlName="email" class="form-control"
+             [class.is-invalid]="email?.invalid && email?.touched && !email?.pending">
+
+      <div class="error-messages" *ngIf="email?.invalid && email?.touched && !email?.pending">
+        <small>{{ validationService.getErrorMessage(email) }}</small>
+      </div>
+    </div>
+
+    <!-- Champ AGE -->
+    <div class="form-group">
+      <label>Âge (18-100) :</label>
+      <input type="number" formControlName="age" class="form-control"
+             [class.is-invalid]="age?.invalid && age?.touched">
+
+      <div class="error-messages" *ngIf="age?.invalid && age?.touched">
+        <small>{{ validationService.getErrorMessage(age) }}</small>
+      </div>
+    </div>
+
+    <!-- Champ CODE POSTAL -->
+    <div class="form-group">
+      <label>Code Postal (5 chiffres) :</label>
+      <input type="text" formControlName="codePostal" class="form-control"
+             [class.is-invalid]="codePostal?.invalid && codePostal?.touched">
+
+      <div class="error-messages" *ngIf="codePostal?.invalid && codePostal?.touched">
+        <small>{{ validationService.getErrorMessage(codePostal) }}</small>
+      </div>
+    </div>
+
+    <!-- Champ PASSWORD -->
+    <div class="form-group">
+      <label>Mot de passe :</label>
+      <input type="password" formControlName="password" class="form-control"
+             [class.is-invalid]="password?.invalid && password?.touched">
+
+      <div class="error-messages" *ngIf="password?.invalid && password?.touched">
+        <small>{{ validationService.getErrorMessage(password) }}</small>
+      </div>
+    </div>
+
+    <!-- Champ CONFIRMATION -->
+    <div class="form-group">
+      <label>Confirmer :</label>
+      <input type="password" formControlName="confirmPassword" class="form-control"
+             [class.is-invalid]="confirmPassword?.invalid && confirmPassword?.touched">
+
+      <!-- Erreur mismatch sur le groupe -->
+      <div class="error-messages" *ngIf="contactForm.hasError('mismatch') && confirmPassword?.touched">
+        <small>{{ validationService.getErrorMessage(contactForm.getError('mismatch') ? confirmPassword : null) }}</small>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-submit">Envoyer</button>
+
+  </form>
+</div>

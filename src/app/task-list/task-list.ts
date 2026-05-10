@@ -1,15 +1,16 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { trigger, transition, style, animate, query, stagger } from '@angular/animations';
 import { PriorityColorPipe } from '../pipes/priority-color-pipe';
 import { StatusBadge } from '../status-badge/status-badge';
 import { Task } from '../services/projet';
+import { RouterLink, ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-task-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, PriorityColorPipe, StatusBadge],
+  imports: [CommonModule, FormsModule, RouterLink, PriorityColorPipe, StatusBadge],
   templateUrl: './task-list.html',
   styleUrl: './task-list.css',
   animations: [
@@ -54,13 +55,17 @@ export class TaskList implements OnInit, OnChanges {
   selectedPriority: string = 'Toutes';
   filteredTasks: Task[] = [];
   priorityOptions = ['Toutes', 'Haute', 'Moyenne', 'Basse'];
+  sortBy: string = 'default'; // default, priority
 
   @Input() tasks: any[] = [];
+  @Input() projectId!: number;  // Important: reçu du parent
   @Output() taskAdded = new EventEmitter<any>();
   @Output() taskDeleted = new EventEmitter<number>();
   @Output() taskStatusChanged = new EventEmitter<{ task: any, newStatus: string }>();
   @Output() taskProgressUpdated = new EventEmitter<{ task: any, progress: number }>();
   @Input() project: any;
+
+  private route = inject(ActivatedRoute);
 
   // Propriétés pour le formulaire d'ajout
   newTaskTitle: string = '';
@@ -78,7 +83,25 @@ export class TaskList implements OnInit, OnChanges {
   private notificationTimeout: any;
 
   ngOnInit() {
+    // Listen to query params
+    this.route.queryParams.subscribe(params => {
+      this.sortBy = params['sort'] || 'default';
+      this.selectedPriority = params['status'] ? this.capitalizeStatus(params['status']) : 'Toutes';
+      this.filteredTasks = [...this.tasks];
+      this.applyFilter();
+    });
+
     this.filteredTasks = [...this.tasks];
+    console.log('TaskList - projectId reçu:', this.projectId);
+  }
+
+  private capitalizeStatus(status: string): string {
+    const statusMap: { [key: string]: string } = {
+      'open': 'En attente',
+      'in-progress': 'En cours',
+      'completed': 'Terminé'
+    };
+    return statusMap[status.toLowerCase()] || 'Toutes';
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -86,10 +109,13 @@ export class TaskList implements OnInit, OnChanges {
       this.filteredTasks = [...this.tasks];
       this.applyFilter();
     }
+    if (changes['projectId']) {
+      console.log('TaskList - projectId changé:', this.projectId);
+    }
   }
 
-  // Méthode de filtrage
   applyFilter() {
+    // Apply priority filter
     if (this.selectedPriority === 'Toutes') {
       this.filteredTasks = [...this.tasks];
     } else {
@@ -97,9 +123,17 @@ export class TaskList implements OnInit, OnChanges {
         task.priority === this.selectedPriority
       );
     }
+
+    // Apply sorting
+    if (this.sortBy === 'priority') {
+      const priorityOrder = { 'Haute': 1, 'Moyenne': 2, 'Basse': 3 };
+      this.filteredTasks.sort((a, b) =>
+        (priorityOrder[a.priority as keyof typeof priorityOrder] || 99) -
+        (priorityOrder[b.priority as keyof typeof priorityOrder] || 99)
+      );
+    }
   }
 
-  // Afficher la notification
   private showNotification(message: string, type: 'success' | 'error'): void {
     if (this.notificationTimeout) {
       clearTimeout(this.notificationTimeout);
@@ -111,7 +145,6 @@ export class TaskList implements OnInit, OnChanges {
     }, 3000);
   }
 
-  // Ajouter une tâche
   addTask(): void {
     if (!this.newTaskTitle.trim()) {
       this.showNotification('Veuillez entrer un titre pour la tâche', 'error');
@@ -136,7 +169,6 @@ export class TaskList implements OnInit, OnChanges {
     this.resetForm();
   }
 
-  // Supprimer une tâche
   deleteTask(taskId: number, taskTitle: string): void {
     if (confirm(`Êtes-vous sûr de vouloir supprimer la tâche "${taskTitle}" ?`)) {
       this.tasks = this.tasks.filter(task => task.id !== taskId);
@@ -147,7 +179,6 @@ export class TaskList implements OnInit, OnChanges {
     }
   }
 
-  // Changer le statut d'une tâche
   changeTaskStatus(task: any, newStatus: string): void {
     const oldStatus = task.status;
     task.status = newStatus;
@@ -162,7 +193,6 @@ export class TaskList implements OnInit, OnChanges {
     this.showNotification(`Statut changé : ${oldStatus} → ${newStatus}`, 'success');
   }
 
-  // Mettre à jour la progression
   updateProgress(task: any, progress: number): void {
     task.progress = progress;
     if (progress === 100) {
@@ -174,7 +204,6 @@ export class TaskList implements OnInit, OnChanges {
     this.taskProgressUpdated.emit({ task, progress });
   }
 
-  // Réinitialiser le formulaire
   public resetForm(): void {
     this.newTaskTitle = '';
     this.newTaskPriority = 'Moyenne';
@@ -182,7 +211,6 @@ export class TaskList implements OnInit, OnChanges {
     this.showAddForm = false;
   }
 
-  // Formater la date
   getFormattedDate(): string {
     const date = new Date();
     return date.toLocaleDateString('fr-FR', {
@@ -194,7 +222,6 @@ export class TaskList implements OnInit, OnChanges {
     });
   }
 
-  // Classes CSS pour le statut
   getTaskClasses(status: string) {
     return {
       'task-in-progress': status === 'En cours',
@@ -207,7 +234,6 @@ export class TaskList implements OnInit, OnChanges {
     };
   }
 
-  // TrackBy pour les performances
   trackByTask(index: number, task: any): any {
     return task.id;
   }

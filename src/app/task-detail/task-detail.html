@@ -1,0 +1,84 @@
+<div class="max-w-4xl mx-auto px-4 py-8" @fadeIn>
+
+  <!-- Bouton retour -->
+  <div class="mb-6">
+    <a [routerLink]="['/projects', projectId]"
+       class="inline-flex items-center gap-2 text-indigo-600 hover:text-indigo-800 font-medium">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+      </svg>
+      ← Retour au projet
+    </a>
+  </div>
+
+  <!-- Message d'erreur si tâche non trouvée -->
+  <div *ngIf="!task" class="text-center py-12 bg-red-50 rounded-xl">
+    <svg class="mx-auto h-12 w-12 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+    </svg>
+    <h3 class="mt-2 text-lg font-medium text-red-800">Tâche non trouvée</h3>
+    <p class="mt-1 text-sm text-red-600">La tâche que vous recherchez n'existe pas ou a été supprimée.</p>
+  </div>
+
+  <!-- Détails de la tâche -->
+  <div *ngIf="task" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden">
+
+    <!-- En-tête -->
+    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700"
+         [ngClass]="getStatusClass()">
+      <div class="flex justify-between items-start">
+        <div>
+          <h1 class="text-2xl font-bold text-gray-800 dark:text-white">{{ task.title }}</h1>
+          <p class="text-sm text-gray-600 dark:text-gray-300 mt-1">
+            Projet : {{ project?.name }}
+          </p>
+        </div>
+        <span class="px-3 py-1 rounded-full text-sm font-semibold"
+              [ngClass]="getStatusClass()">
+          {{ task.status }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Corps -->
+    <div class="p-6 space-y-4">
+
+      <!-- Priorité -->
+      <div class="flex items-center gap-2">
+        <span class="font-medium text-gray-700 dark:text-gray-300">Priorité :</span>
+        <span [ngClass]="getPriorityClass()">
+          {{ task.priority }}
+        </span>
+      </div>
+
+      <!-- Description -->
+      <div *ngIf="task.description">
+        <h3 class="font-medium text-gray-700 dark:text-gray-300 mb-2">Description :</h3>
+        <p class="text-gray-600 dark:text-gray-400">{{ task.description }}</p>
+      </div>
+
+      <!-- Progression -->
+      <div>
+        <div class="flex justify-between text-sm text-gray-600 dark:text-gray-400 mb-1">
+          <span>Progression</span>
+          <span>{{ task.progress || 0 }}%</span>
+        </div>
+        <div class="w-full bg-gray-200 rounded-full h-2">
+          <div class="bg-green-500 h-2 rounded-full transition-all duration-300"
+               [style.width.%]="task.progress || 0"></div>
+        </div>
+      </div>
+
+      <!-- Date de création -->
+      <div class="text-sm text-gray-500 dark:text-gray-400 pt-4 border-t border-gray-100 dark:border-gray-700">
+        Créée le : {{ getFormattedDate(task.createdAt) }}
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Comments Section -->
+  <div id="comments" class="mt-8">
+    <app-comment-form></app-comment-form>
+  </div>
+</div>

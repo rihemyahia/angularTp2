@@ -43,7 +43,6 @@ import { Subscription } from 'rxjs';
 })
 export class ProjectList implements OnInit, OnDestroy {
   isDarkMode: boolean = false;
-
   searchTerm: string = '';
   notificationMessage: string = '';
   notificationType: 'success' | 'error' = 'success';
@@ -59,10 +58,10 @@ export class ProjectList implements OnInit, OnDestroy {
     this.subscription = this.projectService.projects$.subscribe(projects => {
       this.projects = projects;
       console.log('📋 ProjectList - Projets mis à jour:', this.projects.length);
+      console.log('📋 Projets avec IDs:', projects.map(p => ({ id: p.id, name: p.name })));
     });
   }
 
-  // ✅ Mode sombre
   toggleDarkMode() {
     this.isDarkMode = !this.isDarkMode;
     if (this.isDarkMode) {

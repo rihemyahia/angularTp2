@@ -1,0 +1,26 @@
+<div class="p-4">
+  <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-6">Vue d'ensemble</h2>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="bg-blue-500 rounded-lg p-4 text-white">
+      <div class="text-2xl font-bold">{{ project?.tasks?.length || 0 }}</div>
+      <div class="text-sm">Total tâches</div>
+    </div>
+    <div class="bg-green-500 rounded-lg p-4 text-white">
+      <div class="text-2xl font-bold">{{ getCompletedTasksCount() }}</div>
+      <div class="text-sm">Terminées</div>
+    </div>
+    <div class="bg-yellow-500 rounded-lg p-4 text-white">
+      <div class="text-2xl font-bold">{{ getInProgressTasksCount() }}</div>
+      <div class="text-sm">En cours</div>
+    </div>
+  </div>
+
+  <div class="bg-white dark:bg-gray-800 rounded-lg p-4">
+    <h3 class="font-semibold mb-2">Progression globale</h3>
+    <div class="w-full bg-gray-200 rounded-full h-2">
+      <div class="bg-green-500 h-2 rounded-full" [style.width.%]="getOverallProgress()"></div>
+    </div>
+    <div class="text-right text-sm mt-1">{{ getOverallProgress() }}%</div>
+  </div>
+</div>
